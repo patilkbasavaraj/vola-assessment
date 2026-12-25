@@ -4,11 +4,16 @@ Give it a `user_id` and a question. It calculates on that user's transactions on
 written answer, charts and safety flags.
 
 ## Setup (Mac)
+Needs Python 3.10 or later.
+
     python3 -m venv .venv
     source .venv/bin/activate
     pip install -r requirements.txt
     cp .env.example .env          # add your OpenRouter key and set MOCK_LLM=0 for the real model
-Put `assessment_transaction_data.xlsx` in `data/`.
+The data file is not in the repository. Before running the app or the tests:
+
+    mkdir -p data
+    cp /path/to/assessment_transaction_data.xlsx data/
 
 ## Run
     python main.py --user usr_a1b2c3d4 --prompt "Am I saving money?"
