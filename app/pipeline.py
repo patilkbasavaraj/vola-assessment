@@ -2,7 +2,7 @@
 import time
 import uuid
 
-from app import guardrails
+from app import guardrails, planner
 from app.audit import AuditLog
 from app.cache import UserCache, fingerprint
 from app.config import Settings
@@ -89,7 +89,10 @@ class TransactionRAGPipeline:
 
     def topic_words(self, user_id: str) -> list:
         merchants = list(self.user_rows(user_id)["merchant_name"].unique())
-        return merchants + self.parents + self.subcategories + ["groceries", "rent", "gym"]
+        short = [m.split()[0] for m in merchants if len(m.split()[0]) >= 4
+                 and m.split()[0].lower() not in planner.GENERIC_WORDS]  # "Delta"
+        return (merchants + short + self.parents + self.subcategories
+                + ["groceries", "rent", "gym", "balance", "broke"])
 
     def profile(self, user_id: str):
         """Return (profile, cache_hit). Recomputed when expired or the data changed."""

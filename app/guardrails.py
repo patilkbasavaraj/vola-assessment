@@ -65,9 +65,14 @@ def check_input(prompt: str, user_id: str, other_names: list, topic_words: list,
 
     own_period = (re.search(r"\bmy\b", lower)
                   and re.search(r"\b(last|past|previous)\s+(\w+\s+)?months?\b", lower))
+    # a question that is only a period: "last 12 months", "compare October and November"
+    only_period = re.fullmatch(r"(show |give )?(me )?(my )?(the )?((last|past|previous) (\w+ )?months?"
+                               r"|this month|(last|past) (quarter|year)|compare \w+ (and|with|to) "
+                               r"(january|february|march|april|may|june|july|august|september"
+                               r"|october|november|december))[?.!]*", lower)
     follow_up = has_history and re.match(r"(what|how) about|and ", lower)
     if not (_has_word(text, FINANCE_WORDS, prefix=True) or _has_word(text, topic_words)
-            or own_period or follow_up):
+            or own_period or only_period or follow_up):
         return text, flags + ["off_topic"], "off_topic"
     return text, flags, None
 
@@ -78,6 +83,10 @@ def cannot_answer(prompt: str, data_years: set, date_range: str):
     if re.search(r"\b(will|predict|forecast|going to)\b|\bnext (week|month|year)\b", lower):
         return "cannot_predict", ("I can't predict future spending. I can show your past "
                                   f"spending from {date_range}.")
+    if re.search(r"\b(last|past|previous|this) (\d+ |few |couple of )?(weeks?|days?|fortnight)\b"
+                 r"|\byesterday\b", lower):
+        return "unsupported_period", ("I work with whole months, not days or weeks. Try 'last "
+                                      "month' or 'last 3 months'.")
     # a year that is not part of an amount such as $2,000
     years = {int(y) for y in re.findall(r"(?<![$\d,.])\b(20\d\d)\b(?![,.]\d)", lower)}
     if years - data_years:
@@ -106,6 +115,8 @@ def _collect(value, money: list, percents: list, others: list, months: set, key:
         else:
             money.append(abs(value))
     elif isinstance(value, str):
+        if key in ("name", "what"):  # digits inside a shop name, e.g. "Microsoft 365"
+            others.extend(float(n) for n in re.findall(r"\b\d+\b", value))
         months.update(re.findall(r"\d{4}-\d{2}", value))
         names = "January|February|March|April|May|June|July|August|September|October|November|December"
         for name, year in re.findall(rf"({names}) (\d{{4}})", value):

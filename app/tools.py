@@ -38,6 +38,7 @@ class QueryInput(ToolInput):
                                  description="One named month as YYYY-MM. Overrides period.")
     category: Optional[str] = Field(None, description="Parent category, e.g. FOOD")
     subcategory: Optional[str] = Field(None, description="e.g. GROCERIES")
+    merchant: Optional[str] = Field(None, description="One shop or company, e.g. Netflix")
     top_n: int = Field(5, ge=1, le=20)
 
 
@@ -114,7 +115,7 @@ class UserTools:
         if sub and sub not in subs:
             raise ValueError(f"Unknown subcategory: {sub}")
 
-    def _rows(self, months, flow="spend", category=None, subcategory=None) -> pd.DataFrame:
+    def _rows(self, months, flow="spend", category=None, subcategory=None, merchant=None) -> pd.DataFrame:
         """Filter this user's rows. Positive amount = spending, negative = income."""
         df = self.df[self.df["month"].isin(months)]
         df = df[df["transaction_amount"] > 0] if flow == "spend" else df[df["transaction_amount"] < 0]
@@ -122,6 +123,8 @@ class UserTools:
             df = df[df["parent"] == category]
         if subcategory:
             df = df[df["subcategory"] == subcategory]
+        if merchant:  # "uber" also matches "Uber Trip"
+            df = df[df["merchant_name"].str.lower().str.startswith(merchant.lower())]
         return df.assign(amount=df["transaction_amount"].abs())
 
     def _months(self, a) -> list:
@@ -130,10 +133,10 @@ class UserTools:
             return period_months(self.today, a.period, self.df)
         return months_back(self.today, a.months)
 
-    def _empty(self, months, what: str, category=None, subcategory=None, flow="spend") -> dict:
+    def _empty(self, months, what: str, category=None, subcategory=None, flow="spend", merchant=None) -> dict:
         """Explain why there is no data and suggest a month that has some."""
         all_months = list(self.df["month"].unique())
-        found = self._rows(all_months, flow, category, subcategory)
+        found = self._rows(all_months, flow, category, subcategory, merchant)
         message = f"I found no {what} for {range_text(months)}."
         first, last = self.df["month"].min(), self.df["month"].max()
         message += f" Your data runs from {month_name(first)} to {month_name(last)}."
@@ -156,10 +159,11 @@ class UserTools:
     # ---------- the tools ----------
     def _query_transactions(self, a: QueryInput) -> dict:
         months = [pd.Period(a.month, "M")] if a.month else period_months(self.today, a.period, self.df)
-        df = self._rows(months, a.flow, a.category, a.subcategory)
-        what = f"{(a.subcategory or a.category or '').lower()} {a.flow}".strip()
+        df = self._rows(months, a.flow, a.category, a.subcategory, a.merchant)
+        label = a.merchant or (a.subcategory or a.category or "").lower()
+        what = f"{label} {a.flow}".strip()
         if df.empty:
-            return self._empty(months, what, a.category, a.subcategory, a.flow)
+            return self._empty(months, what, a.category, a.subcategory, a.flow, a.merchant)
 
         result = {"period": range_text(months), "what": what, "total": int(df["amount"].sum()),
                   "count": int(len(df)), "month_count": len(months)}

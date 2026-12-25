@@ -194,7 +194,9 @@ def build_graph(pipeline):
     def rules(state):
         """Fallback (and mock mode): plain rules choose the tools."""
         tools = pipeline.user_tools(state["user_id"])
-        calls = planner.plan(state["prompt"], pipeline.today.year)
+        mine = pipeline.user_rows(state["user_id"])
+        calls = planner.plan(state["prompt"], pipeline.today.year,
+                             mine["merchant_name"].unique(), set(mine["subcategory"]))
         results = [tools.run(name, args) for name, args in calls]
         return {"results": results, "flags": [] if s.mock else ["llm_fallback"]}
 

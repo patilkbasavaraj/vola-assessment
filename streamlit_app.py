@@ -125,7 +125,7 @@ def show(question: str, result: dict, number: int):
         flags = result["guardrail_flags"]
         if set(flags) & {"prompt_injection", "cross_user_request", "off_topic"}:
             st.warning(money(result["response"]))
-        elif set(flags) & {"no_data", "cannot_predict"}:
+        elif set(flags) & {"no_data", "cannot_predict", "unsupported_period"}:
             st.info(money(result["response"]))
         else:
             st.markdown(money(result["response"]))

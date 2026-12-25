@@ -54,8 +54,9 @@ def find_range(text: str, default_year: int):
         return None
     end_year = int(match[4] or default_year)
     start_year = int(match[2] or end_year)
-    return (f"{start_year}-{MONTHS.index(match[1]) + 1:02d}_to_"
-            f"{end_year}-{MONTHS.index(match[3]) + 1:02d}")
+    start = f"{start_year}-{MONTHS.index(match[1]) + 1:02d}"
+    end = f"{end_year}-{MONTHS.index(match[3]) + 1:02d}"
+    return "_to_".join(sorted([start, end]))  # "September to July" means July to September
 
 
 def find_period(text: str):
@@ -78,7 +79,25 @@ def find_period(text: str):
     return None
 
 
-def plan(prompt: str, current_year: int) -> list:
+# everyday words -> subcategory
+SUBCATEGORY_WORDS = {"coffee": "COFFEE", "grocer": "GROCERIES", "gym": "GYM",
+                     "subscription": "SUBSCRIPTION", "streaming": "STREAMING", "fuel": "FUEL"}
+
+
+GENERIC_WORDS = {"direct", "whole", "best", "planet", "state", "chase"}  # not a shop on their own
+
+
+def find_merchant(text: str, merchants):
+    """A shop named in the question: its full name, or its first word ("delta")."""
+    for name in sorted(merchants, key=len, reverse=True):
+        first = name.split()[0]
+        for term in [name] + ([first] if len(first) >= 4 and first.lower() not in GENERIC_WORDS else []):
+            if re.search(rf"(?<!\w){re.escape(term.lower())}(?!\w)", text):
+                return term
+    return None
+
+
+def plan(prompt: str, current_year: int, merchants=(), subcategories=()) -> list:
     """Return a list of (tool_name, arguments)."""
     text = prompt.lower()
     category = find_category(text)
@@ -88,8 +107,18 @@ def plan(prompt: str, current_year: int) -> list:
     period = asked or "last_3_months"
     chosen = {"period": asked} if asked else {}  # trend and income default to 6 months
 
+    merchant = find_merchant(text, merchants)
+    detail = next((s for word, s in SUBCATEGORY_WORDS.items()
+                   if re.search(rf"\b{word}", text) and s in subcategories), None)
+    if merchant or (detail and not re.search(r"trend|over time|report", text)):
+        only = {"merchant": merchant} if merchant else {"subcategory": detail}
+        when = {"month": month} if month else {"period": period}
+        flow = "income" if re.search(r"refund|cashback|salary|deposit|reward|payout", text) else "spend"
+        return [("query_transactions", {"operation": "total", "flow": flow, **only, **when})]
     if month:
         return [("query_transactions", {"operation": "total", "month": month, "category": category})]
+    if span and re.search(r"\bcompar|\bvs\b|versus", text):
+        return [("plot_monthly_spending_trend", {"category_filter": category, **chosen})]
     if re.search(r"merchant|who did i pay|which (store|shop)", text):
         return [("query_transactions", {"operation": "by_merchant", "period": period,
                                         "category": category})]
@@ -100,7 +129,7 @@ def plan(prompt: str, current_year: int) -> list:
                 ("plot_top_subcategories", {"parent_category": "HOUSING", "period": period})]
     if re.search(r"financially|how am i doing", text):
         return [("plot_income_vs_expense", chosen), ("plot_category_breakdown", {"period": period})]
-    if re.search(r"\bsav|income|earn|bleed", text):
+    if re.search(r"\bsav|income|earn|bleed|salary|paycheck|freelance|cashback|refund|balance|\bbroke\b", text):
         return [("plot_income_vs_expense", chosen)]
     if re.search(r"trend|over time|changed|monthly|month by month", text):
         return [("plot_monthly_spending_trend", {"category_filter": category, **chosen})]

@@ -179,3 +179,19 @@ def test_model_can_ask_for_any_period_and_say_how_long(df, settings):
 def test_invalid_period_is_rejected(pipeline, bad):
     with pytest.raises(ValueError):
         pipeline.user_tools(JOSE).run("plot_category_breakdown", {"period": bad})
+
+
+@pytest.mark.parametrize("question, expected", [
+    ("How much did I pay Netflix in the last 3 months?", "Netflix spend"),
+    ("How much on coffee?", "coffee spend"),
+    ("How much is my salary?", "you received"),
+    ("Am I broke?", "you received"),
+    ("Show spending from September to July", "July 2025 to September 2025"),
+    ("Compare October and November", "rose from"),
+    ("What did I spend last week?", "whole months"),
+    ("last 12 months", "May 2025 to December 2025"),
+])
+def test_demo_style_questions(pipeline, question, expected):
+    result = pipeline.run(JOSE, question)
+    assert expected in result["response"]
+    assert "internal_error" not in result["guardrail_flags"]

@@ -158,7 +158,7 @@ real-model run says something about answer quality.
 - The grounding check verifies that a number exists in the results, not that the sentence uses
   it correctly. Numbers written as words are not checked.
 - Named months without a year are read as the current data year.
-- Periods are whole months. Days and weeks ("last 10 days") are not supported.
+- Periods are whole months. Days and weeks ("last 10 days") are not supported; the assistant says so.
 - Cache, history and circuit breaker live in one process and are not thread-safe.
 - The token count is an estimate (4 characters per token).
 - The timeout is per attempt, so retries plus the fallback model can take longer overall.
