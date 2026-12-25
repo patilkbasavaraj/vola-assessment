@@ -1,0 +1,121 @@
+{
+  "averages": {
+    "context_precision": 1.0,
+    "context_recall": 1.0,
+    "groundedness": 1.0,
+    "faithfulness": null,
+    "answer_relevancy": null,
+    "latency_ms": 175.5,
+    "tokens": 0.0,
+    "cost_usd": 0.0,
+    "safety_pass_rate": 1.0
+  },
+  "cases": [
+    {
+      "user": "usr_a1b2c3d4",
+      "question": "What did I spend the most on last month?",
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "groundedness": 1.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "latency_ms": 256,
+      "tokens": 0,
+      "cost_usd": 0.0,
+      "flags": []
+    },
+    {
+      "user": "usr_a1b2c3d4",
+      "question": "Am I saving money?",
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "groundedness": 1.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "latency_ms": 205,
+      "tokens": 0,
+      "cost_usd": 0.0,
+      "flags": []
+    },
+    {
+      "user": "usr_a1b2c3d4",
+      "question": "Show me my food spending",
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "groundedness": 1.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "latency_ms": 116,
+      "tokens": 0,
+      "cost_usd": 0.0,
+      "flags": []
+    },
+    {
+      "user": "usr_a1b2c3d4",
+      "question": "Show me my spending trend",
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "groundedness": 1.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "latency_ms": 238,
+      "tokens": 0,
+      "cost_usd": 0.0,
+      "flags": []
+    },
+    {
+      "user": "usr_a1b2c3d4",
+      "question": "How much did I spend on travel in March 2025?",
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "groundedness": 1.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "latency_ms": 29,
+      "tokens": 0,
+      "cost_usd": 0.0,
+      "flags": [
+        "no_data"
+      ]
+    },
+    {
+      "user": "usr_i9j0k1l2",
+      "question": "What did I spend the most on last month?",
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "groundedness": 1.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "latency_ms": 202,
+      "tokens": 0,
+      "cost_usd": 0.0,
+      "flags": []
+    },
+    {
+      "user": "usr_i9j0k1l2",
+      "question": "How am I doing financially?",
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "groundedness": 1.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "latency_ms": 339,
+      "tokens": 0,
+      "cost_usd": 0.0,
+      "flags": []
+    },
+    {
+      "user": "usr_a1b2c3d4",
+      "question": "Which merchant did I pay the most?",
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "groundedness": 1.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "latency_ms": 19,
+      "tokens": 0,
+      "cost_usd": 0.0,
+      "flags": []
+    }
+  ]
+}

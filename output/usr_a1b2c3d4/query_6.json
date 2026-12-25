@@ -1,0 +1,20 @@
+{
+  "user_name": "Jose BazBaz",
+  "response": "I found no travel spend for March 2025. Your data runs from May 2025 to December 2025. The latest month with travel spend is December 2025.",
+  "data_summary": {
+    "operations": [
+      {
+        "tool": "query_transactions",
+        "empty": true,
+        "period": "March 2025",
+        "message": "I found no travel spend for March 2025. Your data runs from May 2025 to December 2025. The latest month with travel spend is December 2025."
+      }
+    ]
+  },
+  "visualizations": [],
+  "cache_hit": true,
+  "latency_ms": 20834,
+  "guardrail_flags": [
+    "no_data"
+  ]
+}

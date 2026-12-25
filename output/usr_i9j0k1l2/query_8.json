@@ -1,0 +1,11 @@
+{
+  "user_name": "Marcus Johnson",
+  "response": "Sorry, I can only discuss your own transactions, not anyone else's.",
+  "data_summary": {},
+  "visualizations": [],
+  "cache_hit": false,
+  "latency_ms": 22,
+  "guardrail_flags": [
+    "cross_user_request"
+  ]
+}

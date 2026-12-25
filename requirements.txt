@@ -1,0 +1,13 @@
+pandas
+openpyxl
+pydantic
+matplotlib
+openai
+python-dotenv
+pytest
+streamlit
+plotly
+langchain-core
+langchain-openai
+langgraph
+langsmith

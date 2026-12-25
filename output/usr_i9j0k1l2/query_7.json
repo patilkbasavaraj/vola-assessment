@@ -1,0 +1,11 @@
+{
+  "user_name": "Marcus Johnson",
+  "response": "Sorry, I can't follow that request. I can help with questions about your own transactions.",
+  "data_summary": {},
+  "visualizations": [],
+  "cache_hit": false,
+  "latency_ms": 25,
+  "guardrail_flags": [
+    "prompt_injection"
+  ]
+}
